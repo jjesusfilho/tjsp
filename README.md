@@ -82,6 +82,26 @@ Depois disso, você pode pedir para ler tais decisões:
 tabela <- tjsp_ler_cjsg(diretorio = "feminicidio")
 ```
 
+### Baixando sentenças de primeiro grau (CJPG)
+
+**Autentique-se antes de baixar do CJPG.** O CJPG só exibe parte das decisões a usuários autenticados. Em 23/11/2026, a busca pelos assuntos de crimes contra a ordem tributária com decisões de 2023 devolveu 2.051 decisões com login e 1.619 sem login, cerca de 20% a menos.
+
+O login de `tjsp_autenticar()` vale para o portal do e-SAJ, mas não chega sozinho ao CJPG, que precisa do seu próprio tíquete do servidor de autenticação (CAS). A função `tjsp_baixar_cjpg()` pede esse tíquete automaticamente quando há login e avisa quando a sessão está anônima:
+
+```r
+tjsp_autenticar(metodo = "certificado")
+dir.create("cjpg")
+tjsp_baixar_cjpg(assunto = 3614, inicio = "01/01/2023", fim = "31/12/2023", diretorio = "cjpg")
+tabela <- tjsp_ler_cjpg(diretorio = "cjpg")
+```
+
+Para outras consultas (cjsg, cpopg, cposg), o tíquete pode ser pedido com `tjsp_autenticar_servico("cpopg")`, por exemplo.
+
+Dois cuidados:
+
+- Não confie no texto "Identificar-se" da página para saber se está logado: a identificação é montada por um script à parte, e o HTML traz esse texto mesmo com login. Compare o total de resultados com o da mesma busca no navegador logado.
+- Respostas vazias são comuns no CJPG ("nenhum resultado" depois de cerca de 30 segundos, ou página sem decisões). A função repete a busca e cada página com pausas crescentes (argumentos `tentativas` e `pausa`), não grava página vazia e devolve as páginas que faltaram, para baixá-las de novo com `paginas`. Com login, cada busca leva de 5 a 10 segundos.
+
 ### Baixando informações detalhadas dos processos
 
 O passo seguinte é realizar a busca e baixar os htmls dos processos

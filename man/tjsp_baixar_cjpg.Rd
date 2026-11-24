@@ -17,7 +17,9 @@ tjsp_baixar_cjpg(
   inicio = "",
   fim = "",
   diretorio = ".",
-  paginas = NULL
+  paginas = NULL,
+  tentativas = 5,
+  pausa = 30
 )
 
 baixar_cjpg(
@@ -32,7 +34,9 @@ baixar_cjpg(
   inicio = "",
   fim = "",
   diretorio = ".",
-  paginas = NULL
+  paginas = NULL,
+  tentativas = 5,
+  pausa = 30
 )
 }
 \arguments{
@@ -59,16 +63,56 @@ baixar_cjpg(
 \item{diretorio}{Diretório onde serão armazenados os htmls.}
 
 \item{paginas}{Páginas a serem baixadas}
+
+\item{tentativas}{Número de vezes que a busca, ou o download de uma página,
+é repetido quando o CJPG responde vazio. Respostas vazias ("nenhum
+resultado" ou página sem decisões) são comuns, sobretudo em sessões
+autenticadas; entre as tentativas há pausas crescentes.}
+
+\item{pausa}{Pausa, em segundos, antes da segunda tentativa; as seguintes
+aumentam proporcionalmente (pausa, 2 x pausa, 3 x pausa...).}
 }
 \value{
 Baixa os htmls com metadados das decisãoes de primeiro grau.
+   Devolve, de forma invisível, o vetor das páginas que continuaram vazias
+   depois de todas as tentativas (os arquivos delas são apagados). Baixe-as
+   de novo informando-as em `paginas`.
 }
 \description{
 Baixa julgados de primeiro grau de São Paulo
 }
+\details{
+**Autentique-se antes de baixar.** O CJPG só exibe parte das decisões a
+usuários autenticados. Em 23/11/2026, a busca pelos assuntos de crimes contra
+a ordem tributária (3614 e filhos) com decisões de 2023 devolveu 2.051
+decisões numa sessão autenticada e 1.619 numa sessão anônima, cerca de 20% a
+menos. Em 2024 e 2025 a diferença foi parecida.
+
+O login feito por [tjsp_autenticar()] vale para o portal do e-SAJ, mas não
+chega sozinho ao CJPG, que precisa do seu próprio tíquete do servidor de
+autenticação (CAS). Quando há login, esta função pede esse tíquete
+automaticamente, com [tjsp_autenticar_servico()]. Sem login, ela baixa
+normalmente, mas avisa que o resultado pode estar incompleto.
+
+Não use o texto "Identificar-se" da página para saber se a sessão está
+autenticada: a identificação é montada por um script à parte e o HTML traz
+esse texto mesmo com login. Compare o total de resultados com o da busca
+no navegador logado.
+
+Respostas vazias são comuns no CJPG, com ou sem login: a busca devolve
+"nenhum resultado" depois de cerca de 30 segundos, ou a página vem sem
+decisões. A função repete a busca e cada página (argumentos `tentativas` e
+`pausa`), nunca grava página vazia (exceto se a busca inteira não tiver
+resultado) e informa as páginas que faltaram.
+
+Com login, cada busca leva de 5 a 10 segundos (sem login, menos de 1). Os
+cookies da sessão ficam no handle do httr para `https://esaj.tjsp.jus.br`;
+por isso todas as requisições usam https.
+}
 \examples{
 \dontrun{
-tjsp_baixar_cjpg("homicídio simples")
+tjsp_autenticar(metodo = "certificado")
+tjsp_baixar_cjpg(assunto = 3614, inicio = "01/01/2023", fim = "31/12/2023")
 }
 
 }

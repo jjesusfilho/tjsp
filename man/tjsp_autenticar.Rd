@@ -76,4 +76,11 @@ Você pode informar as credenciais nos argumentos ou
      chamar a função e aguardar o prompt para informar
      login e password. Para autenticar com certificado A1, informe
      `metodo = "certificado"` e o caminho do arquivo em `certificado`.
+
+     O login vale para o portal do e-SAJ. Cada consulta (cjpg, cjsg, cpopg,
+     cposg) é uma aplicação à parte e precisa do seu próprio tíquete do
+     servidor de autenticação; sem ele, a sessão daquela consulta continua
+     anônima. Use [tjsp_autenticar_servico()] para obtê-lo. No CJPG isso é
+     importante, porque parte das decisões só aparece a usuários
+     autenticados; [tjsp_baixar_cjpg()] já pede o tíquete automaticamente.
 }
